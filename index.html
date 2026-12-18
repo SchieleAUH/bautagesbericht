@@ -311,12 +311,12 @@ const dims=u=>new Promise(r=>{const i=new Image();i.onload=()=>r({w:i.naturalWid
 const shrink=f=>new Promise((res)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1400/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res({url:c.toDataURL('image/jpeg',.72),name:f.name})};i.onerror=()=>res(null);i.src=r.result};r.readAsDataURL(f)});
 const fname=s=>`BTB_${s.proj}_${s.datum}_Nr${s.nr}`;
 async function blobOf(d){return d.output('blob')}
-async function offer(d,name){
+async function offer(d,name,share){
   const blob=await blobOf(d);
   const dl=window.claude?.use?await window.claude.use('downloads').catch(()=>null):null;
   if(dl){await dl.save({filename:name+'.pdf',data:blob});return 'gespeichert'}
   const file=new File([blob],name+'.pdf',{type:'application/pdf'});
-  if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return 'geteilt'}
+  if(share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return 'geteilt'}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.pdf';document.body.append(a);a.click();a.remove();return 'heruntergeladen'
 }
 
@@ -365,7 +365,7 @@ document.addEventListener('click',async ev=>{
   }
   else if(b.id==='force'){$('send').dataset.force=1;$('send').click()}
   else if(b.id==='fertig')done();
-  else if(b.id==='pdf'){try{const d=await makePdf(S,photos);$('chk').textContent='PDF '+await offer(d,fname(S))}catch(e){$('chk').textContent='PDF nicht möglich: '+e.message}}
+  else if(b.id==='pdf'){try{const d=await makePdf(S,photos);$('chk').textContent='PDF '+await offer(d,fname(S),true)}catch(e){$('chk').textContent='PDF nicht möglich: '+e.message}}
   else if(b.id==='bpdf'||b.id==='bedit'){
     try{const s=fromText($('ein').value);
       if(b.id==='bedit'){S=s;Object.keys(photos).forEach(k=>delete photos[k]);location.hash='monteur';render();return}
