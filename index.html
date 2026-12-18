@@ -56,7 +56,7 @@ button{font:600 16px system-ui;min-height:44px;cursor:pointer}
 .bar .in>button{flex:1 1 auto;padding:8px 10px}.bar .in>#send{flex:2 1 auto}
 #chk{flex-basis:100%;font-size:13px;line-height:1.35}
 .hide{display:none!important}
-.mic{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:10px}.mic label{margin:0 0 4px}.micb{flex:none;background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important;min-height:44px!important;padding:6px 14px!important}.micb.rec{background:var(--red)!important;border-color:var(--red)!important}
+.mic{margin-top:12px}.mic label{margin:0 0 6px}.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.tools .btn{min-height:44px}.micb{flex:none;background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important;min-height:44px!important;padding:6px 14px!important}.micb.rec{background:var(--red)!important;border-color:var(--red)!important}
 pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:6px;font-size:13px}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -74,6 +74,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <div><label for="datum">Datum</label><input id="datum" type="date"></div>
 <div><label for="nr">Bericht Nr.</label><input id="nr" type="number" inputmode="numeric" min="1"></div>
 </div>
+<p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 0"><button class="btn sm" type="button" id="neu">Neuen Bericht anfangen (alles löschen)</button><span id="neuq" class="hide"><b>Wirklich alles löschen?</b> <button class="btn sm main" type="button" id="neuja">Ja, löschen</button> <button class="btn sm" type="button" id="neunein">Nein</button></span></p>
 </section>
 
 <section><h2>1 Wetter <span id="wst">wird abgerufen …</span></h2>
@@ -87,8 +88,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 
 <section><h2>2 Personal <span id="psum"></span></h2>
 <div class="row">
-<div><label for="von">Arbeitszeit von</label><input id="von" type="time" value="07:00"></div>
-<div><label for="bis">bis</label><input id="bis" type="time" value="16:00"></div>
+<div><label for="von">Arbeitszeit von</label><input id="von" type="time" value="07:15"></div>
+<div><label for="bis">bis</label><input id="bis" type="time" value="17:00"></div>
 <div><label for="pause">Pause (Min.)</label><input id="pause" type="number" inputmode="numeric" value="30" step="15"></div>
 </div>
 <label for="om">Obermonteur / verantwortlich</label><select id="om"></select>
@@ -101,7 +102,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <section><h2>3 Was habt ihr heute gemacht?</h2>
 <p class="mut">Frei einsprechen: was, wo, wie viel. Zum Beispiel: „NYY 4 mal 1,5 von der NSHV zum VKB 1 gezogen, etwa 120 Meter, und angeschlossen.“</p>
 <label>Wo wart ihr? (antippen, mehrere möglich)</label><div class="chips" id="orte"></div>
-<div class="mic"><label for="taet">Tätigkeiten heute</label><button class="btn sm micb" type="button" data-mic="taet">Mikrofon: sprechen</button></div>
+<div class="mic"><label for="taet">Tätigkeiten heute (zum Korrigieren ins Feld tippen)</label><div class="tools" data-tools="taet"></div></div>
 <textarea id="taet" style="min-height:150px"></textarea>
 <p class="mut hint hide"></p>
 </section>
@@ -115,7 +116,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 
 <section><h2>5 Besondere Vorkommnisse</h2>
 <div class="chips" id="vork"></div>
-<div class="mic"><label for="vtext">Kurz dazu (Wer? Welche Firma? Welcher Lieferant?)</label><button class="btn sm micb" type="button" data-mic="vtext">Mikrofon: sprechen</button></div><textarea id="vtext"></textarea><p class="mut hint hide"></p>
+<div class="mic"><label for="vtext">Kurz dazu (Wer? Welche Firma? Welcher Lieferant?)</label><div class="tools" data-tools="vtext"></div></div><textarea id="vtext"></textarea><p class="mut hint hide"></p>
 </section>
 <section><details><summary>Einstellungen auf diesem Handy</summary>
 <label for="wanr">WhatsApp-Empfänger (Nummer mit 49 vorne, ohne +, z. B. 4917612345678). Leer lassen = Kontakt beim Senden auswählen.</label><input id="wanr" inputmode="tel" autocomplete="off">
@@ -123,7 +124,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 </main>
 
 <main id="vB" class="hide">
-<section style="border-top:0"><h2>Büro: Rückläufer in PDF umwandeln <span>Stand Rev B.1</span></h2>
+<section style="border-top:0"><h2>Büro: Rückläufer in PDF umwandeln <span>Stand Rev B.2</span></h2>
 <p>WhatsApp-Nachricht des Monteurs komplett hier einfügen. Fotos aus WhatsApp speichern und unten anhängen.</p>
 <label for="ein">WhatsApp-Text</label><textarea id="ein" style="min-height:180px"></textarea>
 <label for="bfoto">Fotos zum Bericht</label><input id="bfoto" type="file" accept="image/*" multiple>
@@ -164,7 +165,7 @@ function fresh(projId){
   const pr=CFG.projekte.find(p=>p.id===projId)||CFG.projekte[0];
   const extra=ls.get('extra.'+pr.id,[]);
   return {v:1,proj:pr.id,datum:today(),nr:(ls.get('nr.'+pr.id,0)+1),wet:[],t7:'',t12:'',nied:'',wauto:false,
-    von:'07:00',bis:'16:00',pause:30,om:'',pers:[...pr.personal,...extra].map(p=>({n:p.n,r:p.r,on:false,von:'',bis:'',pause:''})),
+    von:'07:15',bis:'17:00',pause:30,om:'',pers:[...pr.personal,...extra].map(p=>({n:p.n,r:p.r,on:false,von:'',bis:'',pause:''})),
     leist:[],orte:[],taet:'',ej:null,ersch:[],vork:[],vtext:''};
 }
 function hrs(p){const v=p.von||S.von,b=p.bis||S.bis,pa=p.pause===''?+S.pause:+p.pause;if(!v||!b)return 0;const[a1,a2]=v.split(':').map(Number),[b1,b2]=b.split(':').map(Number);return Math.max(0,((b1*60+b2)-(a1*60+a2)-(pa||0))/60)}
@@ -182,6 +183,7 @@ function render(){
   check();
 }
 function renderPers(){
+  S.pers.forEach(p=>{if(p.on){if(!p.von)p.von=S.von;if(!p.bis)p.bis=S.bis;if(p.pause===''||p.pause==null)p.pause=String(S.pause)}});
   $('pers').innerHTML=S.pers.map((p,i)=>`<div class="person${p.on?' on':''}"><input type="checkbox" id="pc${i}" data-pi="${i}"${p.on?' checked':''} aria-label="${esc(p.n)} anwesend"><label for="pc${i}" style="margin:0;color:var(--ink);font-size:16px"><b>${esc(p.n)}</b> <span class="mut">${esc(p.r)}</span></label>
   <div class="t"><input type="time" data-pf="von" data-pi="${i}" value="${esc(p.von)}" aria-label="von" placeholder="${S.von}"><input type="time" data-pf="bis" data-pi="${i}" value="${esc(p.bis)}" aria-label="bis"><input type="number" inputmode="numeric" step="15" data-pf="pause" data-pi="${i}" value="${esc(p.pause)}" placeholder="${S.pause}" aria-label="Pause Minuten"><span class="h" id="ph${i}"></span></div></div>`).join('');
   const on=S.pers.filter(p=>p.on);
@@ -199,7 +201,7 @@ function renderErsch(){
   <label>Wer war betroffen?</label><div class="chips">${on.map(p=>`<button type="button" class="chip" data-ep="${i}" data-n="${esc(p.n)}" aria-pressed="${e.pers.includes(p.n)}">${esc(p.n)}</button>`).join('')||'<span class="mut">Erst oben Personal ankreuzen.</span>'}</div>
   <label>Wer hat es angeordnet / verursacht?</label><div class="chips">${ANO.map(a=>`<button type="button" class="chip" data-ea="${i}" data-a="${esc(a)}" aria-pressed="${e.ano===a}">${esc(a)}</button>`).join('')}</div>
   ${e.ano&&e.ano!=='Niemand'?`<label for="en${i}">Name / Firma</label><input id="en${i}" data-ef="anoName" data-ei="${i}" value="${esc(e.anoName)}">`:''}
-  <div class="mic"><label for="et${i}">Was war los, was musste extra gemacht werden? (einsprechen)</label><button class="btn sm micb" type="button" data-mic="et${i}">Mikrofon: sprechen</button></div><textarea id="et${i}" data-ef="txt" data-ei="${i}">${esc(e.txt)}</textarea>
+  <div class="mic"><label for="et${i}">Was war los, was musste extra gemacht werden? (einsprechen)</label><div class="tools">${tools("et"+i)}</div></div><textarea id="et${i}" data-ef="txt" data-ei="${i}">${esc(e.txt)}</textarea>
   <label for="ef${i}">Foto (Pflicht)</label><input id="ef${i}" type="file" accept="image/*" capture="environment" multiple data-efoto="${i}">
   <div class="thumbs">${(photos[e.id]||[]).map(f=>`<img alt="Foto" src="${f.url}">`).join('')}</div></div>`).join(''):'';
 }
@@ -316,6 +318,8 @@ const clean=t=>{let x=String(t||'').replace(/\s+/g,' ').trim();if(!x)return '';
   x=x.replace(/\s+([,.!?])/g,'$1').replace(/([.!?])(?=\S)/g,'$1 ').replace(/(\d)\. (\d)/g,'$1.$2').trim();
   x=x.replace(/(^|[.!?]\s+)(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase());
   if(!/[.!?]$/.test(x))x+='.';return x};
+const tools=id=>`<button class="btn sm micb" type="button" data-mic="${id}">Mikrofon: sprechen</button><button class="btn sm" type="button" data-undo="${id}">Satz zurück</button><button class="btn sm" type="button" data-clr="${id}">Leeren</button>`;
+function setField(id,v){const el=$(id);if(!el)return;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.focus()}
 let rec=null,stopReq=false;
 function mic(id,btn){
   const el=$(id),hint=btn.closest('section,.card').querySelector('.hint')||$('chk');
@@ -357,6 +361,11 @@ document.addEventListener('click',async ev=>{
   else if(ds.v){S.vork=S.vork.includes(ds.v)?S.vork.filter(x=>x!==ds.v):[...S.vork,ds.v];b.setAttribute('aria-pressed',S.vork.includes(ds.v));check()}
   else if(ds.ort){S.orte=S.orte.includes(ds.ort)?S.orte.filter(x=>x!==ds.ort):[...S.orte,ds.ort];b.setAttribute('aria-pressed',S.orte.includes(ds.ort));check()}
   else if(ds.mic){mic(ds.mic,b)}
+  else if(ds.undo){if(rec){stopReq=true;try{rec.stop()}catch(e){}}const v=$(ds.undo).value.trim();const p=v.split(/(?<=[.!?])\s+/);p.pop();setField(ds.undo,p.join(' '))}
+  else if(ds.clr){if(rec){stopReq=true;try{rec.stop()}catch(e){}}setField(ds.clr,'')}
+  else if(b.id==='neu'){$('neuq').classList.remove('hide')}
+  else if(b.id==='neunein'){$('neuq').classList.add('hide')}
+  else if(b.id==='neuja'){const pr=S.proj,nr=S.nr,om=S.om,keep=S.pers.filter(p=>p.on).map(p=>p.n);S=fresh(pr);S.nr=nr;S.om=om;S.pers.forEach(p=>p.on=keep.includes(p.n));Object.keys(photos).forEach(k=>delete photos[k]);$('neuq').classList.add('hide');render();wetter(true);$('chk').textContent='Neuer Bericht angefangen. Personal und Obermonteur sind übernommen.'}
   else if(b.id==='ejn'){S.ej=false;renderErsch();check()}
   else if(b.id==='eja'){S.ej=true;if(!S.ersch.length)newErsch();renderErsch();check()}
   else if(b.id==='eaddb'){newErsch();renderErsch();check()}
@@ -390,7 +399,7 @@ document.addEventListener('input',ev=>{
   const e=ev.target,ds=e.dataset;
   if(e.id==='taet')S.taet=e.value;
   else if(['t7','t12','nied','vtext'].includes(e.id)){S[e.id]=e.value;if(e.id!=='vtext'){S.wauto=false;$('wst').textContent='von Hand'}}
-  else if(['von','bis','pause'].includes(e.id)){S[e.id]=e.value;updHrs()}
+  else if(['von','bis','pause'].includes(e.id)){const old=String(S[e.id]);S[e.id]=e.value;S.pers.forEach(p=>{if(p[e.id]===''||String(p[e.id])===old)p[e.id]=e.value});renderPers()}
   else if(e.id==='nr')S.nr=e.value;
   else if(e.id==='wanr'){ls.set('wa',e.value.trim());return}
   else if(ds.pf){S.pers[+ds.pi][ds.pf]=e.value;updHrs()}
@@ -403,7 +412,7 @@ document.addEventListener('change',async ev=>{
   if(e.id==='proj'){S=fresh(e.value);render();wetter(true)}
   else if(e.id==='datum'){S.datum=e.value;S.wauto=false;S.t7='';S.t12='';S.nied='';wetter(true);check()}
   else if(e.id==='om'){S.om=e.value;check()}
-  else if(ds.pi&&e.type==='checkbox'){S.pers[+ds.pi].on=e.checked;renderPers();renderErsch();check()}
+  else if(ds.pi&&e.type==='checkbox'){const p=S.pers[+ds.pi];p.on=e.checked;if(e.checked){if(!p.von)p.von=S.von;if(!p.bis)p.bis=S.bis;if(p.pause==='')p.pause=String(S.pause)}renderPers();renderErsch();check()}
   else if(ds.efoto){const er=S.ersch[+ds.efoto];const fs=(await Promise.all([...e.files].map(shrink))).filter(Boolean);photos[er.id]=(photos[er.id]||[]).concat(fs);renderErsch();check()}
   else if(e.id==='bfoto'){bphotos=bphotos.concat((await Promise.all([...e.files].map(shrink))).filter(Boolean));$('bth').innerHTML=bphotos.map(f=>`<img alt="Foto" src="${f.url}">`).join('')}
 });
@@ -416,6 +425,7 @@ function start(d){
   S=dr&&dr.v?dr:fresh(CFG.projekte[0].id);S.orte??=[];S.taet??='';
   if(S.datum!==today()&&!(dr&&dr.taet)){const keep=S.pers.filter(p=>p.on).map(p=>p.n),om=S.om;S=fresh(S.proj);S.om=om;S.pers.forEach(p=>p.on=keep.includes(p.n))}
   $('wanr').value=ls.get('wa','');
+  document.querySelectorAll('[data-tools]').forEach(el=>el.innerHTML=tools(el.dataset.tools));
   route();render();wetter(false);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
