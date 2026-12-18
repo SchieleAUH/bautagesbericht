@@ -56,7 +56,7 @@ button{font:600 16px system-ui;min-height:44px;cursor:pointer}
 .bar .in>button{flex:1 1 auto;padding:8px 10px}.bar .in>#send{flex:2 1 auto}
 #chk{flex-basis:100%;font-size:13px;line-height:1.35}
 .hide{display:none!important}
-.mic{margin-top:12px}.mic label{margin:0 0 6px}.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.tools .btn{min-height:44px}.micb{flex:none;background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important;min-height:44px!important;padding:6px 14px!important}.micb.rec{background:var(--red)!important;border-color:var(--red)!important}
+.mic{margin-top:12px}.mic label{margin:0 0 6px}.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.tools .btn{min-height:44px}.micb{flex:none;background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important;min-height:44px!important;padding:6px 14px!important}.micb.rec{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--red)!important}.micb.rec::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:8px;animation:blink 1s infinite}@keyframes blink{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.micb.rec::before{animation:none}}
 pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:6px;font-size:13px}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -124,7 +124,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 </main>
 
 <main id="vB" class="hide">
-<section style="border-top:0"><h2>Büro: Rückläufer in PDF umwandeln <span>Stand Rev B.2</span></h2>
+<section style="border-top:0"><h2>Büro: Rückläufer in PDF umwandeln <span>Stand Rev B.3</span></h2>
 <p>WhatsApp-Nachricht des Monteurs komplett hier einfügen. Fotos aus WhatsApp speichern und unten anhängen.</p>
 <label for="ein">WhatsApp-Text</label><textarea id="ein" style="min-height:180px"></textarea>
 <label for="bfoto">Fotos zum Bericht</label><input id="bfoto" type="file" accept="image/*" multiple>
@@ -318,7 +318,7 @@ const clean=t=>{let x=String(t||'').replace(/\s+/g,' ').trim();if(!x)return '';
   x=x.replace(/\s+([,.!?])/g,'$1').replace(/([.!?])(?=\S)/g,'$1 ').replace(/(\d)\. (\d)/g,'$1.$2').trim();
   x=x.replace(/(^|[.!?]\s+)(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase());
   if(!/[.!?]$/.test(x))x+='.';return x};
-const tools=id=>`<button class="btn sm micb" type="button" data-mic="${id}">Mikrofon: sprechen</button><button class="btn sm" type="button" data-undo="${id}">Satz zurück</button><button class="btn sm" type="button" data-clr="${id}">Leeren</button>`;
+const tools=id=>`<button class="btn sm micb" type="button" data-mic="${id}">Mikrofon</button><button class="btn sm" type="button" data-undo="${id}">Satz zurück</button><button class="btn sm" type="button" data-clr="${id}">Leeren</button>`;
 function setField(id,v){const el=$(id);if(!el)return;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.focus()}
 let rec=null,stopReq=false;
 function mic(id,btn){
@@ -326,16 +326,17 @@ function mic(id,btn){
   if(rec){stopReq=true;try{rec.stop()}catch(e){}return}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){hint.classList.remove('hide');hint.textContent='Spracheingabe geht in diesem Browser nicht. Bitte ins Feld tippen und das Mikrofon auf der Handy-Tastatur benutzen.';el.focus();return}
-  const base=el.value.trim()?el.value.trim()+' ':'';let fin='',empty=0;stopReq=false;
-  const finish=()=>{rec=null;document.querySelectorAll('.micb.rec').forEach(x=>{x.classList.remove('rec');x.textContent='Mikrofon: sprechen'});el.value=clean(el.value);el.dispatchEvent(new Event('input',{bubbles:true}))};
+  const base=el.value.trim()?el.value.trim()+' ':'';let done='';stopReq=false;
+  const finish=()=>{rec=null;document.querySelectorAll('.micb.rec').forEach(x=>{x.classList.remove('rec');x.textContent='Mikrofon'});el.value=clean(el.value);el.dispatchEvent(new Event('input',{bubbles:true}))};
+  const merge=res=>{let acc='';for(let i=0;i<res.length;i++){const t=res[i][0].transcript.trim();if(!t)continue;const A=acc.toLowerCase(),T=t.toLowerCase();if(T.startsWith(A))acc=t;else if(!A.endsWith(T))acc=(acc+' '+t).trim()}return acc};
   const once=()=>{
-    const r=new SR();r.lang='de-DE';r.continuous=false;r.interimResults=true;r.maxAlternatives=1;let cur='';
-    r.onresult=e=>{let last='';for(let i=0;i<e.results.length;i++){const t=e.results[i][0].transcript.trim();if(t&&!last.endsWith(t))last=t.startsWith(last)?t:(last+' '+t).trim()}cur=last;el.value=base+fin+cur;el.dispatchEvent(new Event('input',{bubbles:true}))};
+    const r=new SR();r.lang='de-DE';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;let cur='';
+    r.onresult=e=>{cur=merge(e.results);el.value=base+done+cur;el.dispatchEvent(new Event('input',{bubbles:true}))};
     r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;stopReq=true;hint.classList.remove('hide');hint.textContent=e.error==='not-allowed'?'Bitte das Mikrofon für diese Seite erlauben (Schloss-Symbol neben der Adresse).':'Spracheingabe unterbrochen ('+e.error+'). Bitte nochmal drücken.'};
-    r.onend=()=>{if(cur.trim()){fin+=cur.trim()+'. ';empty=0}else empty++;el.value=base+fin;if(!stopReq&&empty<2){try{once()}catch(e){finish()}}else finish()};
+    r.onend=()=>{if(cur.trim())done+=cur.trim()+' ';el.value=base+done;finish()};
     rec=r;r.start();
   };
-  try{once();btn.classList.add('rec');btn.textContent='Stopp'}catch(e){rec=null}
+  try{once();btn.classList.add('rec');btn.textContent='Aufnahme läuft – Stopp'}catch(e){rec=null}
 }
 
 /* Wetter (funktioniert nur, wo die Seite Internetabfragen darf) */
