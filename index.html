@@ -123,7 +123,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 </main>
 
 <main id="vB" class="hide">
-<section style="border-top:0"><h2>Büro: Rückläufer in PDF umwandeln <span>Stand Rev B</span></h2>
+<section style="border-top:0"><h2>Büro: Rückläufer in PDF umwandeln <span>Stand Rev B.1</span></h2>
 <p>WhatsApp-Nachricht des Monteurs komplett hier einfügen. Fotos aus WhatsApp speichern und unten anhängen.</p>
 <label for="ein">WhatsApp-Text</label><textarea id="ein" style="min-height:180px"></textarea>
 <label for="bfoto">Fotos zum Bericht</label><input id="bfoto" type="file" accept="image/*" multiple>
@@ -312,22 +312,26 @@ async function offer(d,name,share){
 /* Spracheingabe und Bereinigung */
 const clean=t=>{let x=String(t||'').replace(/\s+/g,' ').trim();if(!x)return '';
   x=x.replace(/(^|[\s,.])(ä+h+m*|ö+h+m*|e+h+m+|hm+)(?=[\s,.!?]|$)[,.]?/giu,'$1').replace(/\s+/g,' ');
-  for(let i=0;i<3;i++)x=x.replace(/(^|\s)(\S+)(\s+\2)+(?=[\s,.!?]|$)/giu,'$1$2');
+  for(let i=0;i<4;i++)x=x.replace(/(^|\s)((?:\S+\s+){0,9}?\S+?)[,.]?(\s+\2([,.]?))+(?=[\s,.!?]|$)/giu,'$1$2$4');
   x=x.replace(/\s+([,.!?])/g,'$1').replace(/([.!?])(?=\S)/g,'$1 ').replace(/(\d)\. (\d)/g,'$1.$2').trim();
   x=x.replace(/(^|[.!?]\s+)(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase());
   if(!/[.!?]$/.test(x))x+='.';return x};
-let rec=null;
+let rec=null,stopReq=false;
 function mic(id,btn){
   const el=$(id),hint=btn.closest('section,.card').querySelector('.hint')||$('chk');
-  if(rec){rec.stop();return}
+  if(rec){stopReq=true;try{rec.stop()}catch(e){}return}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){hint.classList.remove('hide');hint.textContent='Spracheingabe geht in diesem Browser nicht. Bitte ins Feld tippen und das Mikrofon auf der Handy-Tastatur benutzen.';el.focus();return}
-  rec=new SR();rec.lang='de-DE';rec.continuous=true;rec.interimResults=true;
-  const base=el.value.trim()?el.value.trim()+' ':'';let fin='';
-  rec.onresult=e=>{let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript.trim()+' ';else tmp+=r[0].transcript}el.value=base+fin+tmp;el.dispatchEvent(new Event('input',{bubbles:true}))};
-  rec.onerror=e=>{hint.classList.remove('hide');hint.textContent=e.error==='not-allowed'?'Bitte das Mikrofon für diese Seite erlauben (Schloss-Symbol neben der Adresse).':'Spracheingabe unterbrochen ('+e.error+'). Bitte nochmal drücken.'};
-  rec.onend=()=>{rec=null;document.querySelectorAll('.micb.rec').forEach(x=>{x.classList.remove('rec');x.textContent='Mikrofon: sprechen'});el.value=clean(el.value);el.dispatchEvent(new Event('input',{bubbles:true}))};
-  try{rec.start();btn.classList.add('rec');btn.textContent='Stopp'}catch(e){rec=null}
+  const base=el.value.trim()?el.value.trim()+' ':'';let fin='',empty=0;stopReq=false;
+  const finish=()=>{rec=null;document.querySelectorAll('.micb.rec').forEach(x=>{x.classList.remove('rec');x.textContent='Mikrofon: sprechen'});el.value=clean(el.value);el.dispatchEvent(new Event('input',{bubbles:true}))};
+  const once=()=>{
+    const r=new SR();r.lang='de-DE';r.continuous=false;r.interimResults=true;r.maxAlternatives=1;let cur='';
+    r.onresult=e=>{let last='';for(let i=0;i<e.results.length;i++){const t=e.results[i][0].transcript.trim();if(t&&!last.endsWith(t))last=t.startsWith(last)?t:(last+' '+t).trim()}cur=last;el.value=base+fin+cur;el.dispatchEvent(new Event('input',{bubbles:true}))};
+    r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;stopReq=true;hint.classList.remove('hide');hint.textContent=e.error==='not-allowed'?'Bitte das Mikrofon für diese Seite erlauben (Schloss-Symbol neben der Adresse).':'Spracheingabe unterbrochen ('+e.error+'). Bitte nochmal drücken.'};
+    r.onend=()=>{if(cur.trim()){fin+=cur.trim()+'. ';empty=0}else empty++;el.value=base+fin;if(!stopReq&&empty<2){try{once()}catch(e){finish()}}else finish()};
+    rec=r;r.start();
+  };
+  try{once();btn.classList.add('rec');btn.textContent='Stopp'}catch(e){rec=null}
 }
 
 /* Wetter (funktioniert nur, wo die Seite Internetabfragen darf) */
